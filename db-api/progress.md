@@ -931,3 +931,9 @@ app.options('*', cors());  // OPTIONS preflight 처리
 - **`achievement_records` 칸 더하기:** `doneItems`(직접 적은 한 일 줄 — 문자열만, 공백 한 칸·빈 줄 버림, 20줄·줄당 200자·합계 2000자로 **자름**) · `curriculumItems`(그 기록이 체크한 할 일 칸 번호 0~99, 겹침 하나로·오름차순·50개, 프로젝트만). `curriculumWeek`는 1~1000 정수나 null만, 루틴은 할 일 칸·주차를 버림. 빈 배열 = 비움, 안 보내면 그대로. 객체 값은 `$set`에 넣지 않음. 옛 기록은 두 칸이 없다(`default: undefined`). 글은 기록·오류 문구에 남기지 않는다.
 - 정본·사본: 한 일 자르기 규칙의 정본은 서버 `cleanDoneItems`, 앱 `recordLog.cleanDoneLines`가 사본.
 - **진로계획 라이브러리 2차 1묶음:** 기술·기능 14계획 25갈래에 직업 고유 걸음(바꾸기 7·더하기 7) · 건설업 기초안전보건교육(도배·타일·목수·건물 배관·중장비 필수, 플랜트 배관 선택) · 기사·기능사 응시료 164종목(큐넷 수수료 표 2026-11-30 기준, 종목 3개 이상이면 '종목마다 따로 내요') · 실기 걸음 메모 14곳 정리. 진로상담 검토 반영.
+
+### 쉬어 간 날 (2026-11-30, API 배포 128)
+- `weekly_schedules.restDays[]`(date·at·moved·skipped·kept·late)·`restUndone` — 기존 PUT 주간 일정으로만 저장(칸 더하기, 주 밖 날짜·틀린 모양·모르는 why는 버림, why 5가지). `at`(누른 시각)은 서버가 넣고 처음 값 유지, **모든 응답에서 뺀다**.
+- 다시 만들 주 조회 응답에 `rebuild.restDays` — 옛 앱의 POST로 갈아 끼워도 restDays 유지. `scheduleReset`은 restDays가 있는 주를 지우지 않음(탈퇴·단계 리셋·계획 삭제에는 예외 없음 — 시험 고정).
+- `weekly_reviews.stats`에 rest 칸 5개. `scripts/rest-day-stats.js`(읽기 전용 집계, 수만 출력, `--exclude-file`로 시험 계정 빼기).
+
