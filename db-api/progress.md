@@ -937,3 +937,11 @@ app.options('*', cors());  // OPTIONS preflight 처리
 - 다시 만들 주 조회 응답에 `rebuild.restDays` — 옛 앱의 POST로 갈아 끼워도 restDays 유지. `scheduleReset`은 restDays가 있는 주를 지우지 않음(탈퇴·단계 리셋·계획 삭제에는 예외 없음 — 시험 고정).
 - `weekly_reviews.stats`에 rest 칸 5개. `scripts/rest-day-stats.js`(읽기 전용 집계, 수만 출력, `--exclude-file`로 시험 계정 빼기).
 
+### 쉬어 간 할 일 (2026-11-30 밤, API 배포 129)
+- `weekly_schedules.restItems[]`(RestOneSchema — date·itemType·itemId·curriculumWeek·to 또는 why·at)·`restItemsUndone`. 오늘 할 일 하나만 쉬어 간 기록이다. 기존 PUT 주간 일정으로 `items`와 한 번에 보내고, 보낼 때만 통째로 바꾼다. 하루 쉬기처럼 `at`은 **모든 응답에서 뺀다**. 루틴의 to는 버리고, why는 네 가지만 받는다(late 없음).
+- `restDays`에 넣지 않는다. 옛 앱(v0.1.59)이 restDays 항목을 모두 '하루를 쉬어 간 날'로 읽기 때문이다.
+- `rebuild.restItems`가 함께 내려간다. `scheduleReset`은 restItems가 있는 주도 지우지 않는다. 탈퇴·어드민 삭제·단계 리셋·계획 삭제에서는 함께 지워진다(시험 고정).
+- `weekly_reviews.stats`에 쉬어 간 할 일 칸 3개(restItems·restItemsSkipped·restItemsMovedDone)와 계산 판 `calc`(정수, 없으면 1)를 더했다.
+- 집계 스크립트의 '옮긴 칸 마침'은 **최종 옮겨 간 날에 그 칸을 끝냈는가**로 바뀌었다(미리 하기로 당겨 끝낸 것 포함). 11-30 하루 쉬기 배포 뒤 저장된 `restMovedDone`은 옛 정의다.
+- 옛 앱 + 새 서버 안전(시험·브라우저). 시험 240.
+
