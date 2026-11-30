@@ -578,6 +578,7 @@ T23 items에 `value_code`, `value_name` 필드 추가됨:
   - `updateProject`에서 날짜가 바뀌면 이번 주부터 주간 일정을 다시 만든다(`resetUpcomingSchedules`). 주 수·자리 계산은 앱이 한다 — 서버는 프로젝트 기간을 다시 계산하지 않는다.
 - **모바일 작업 메모함**(`/api/memo`, 팀 내부 도구 — `routes/memo.js`·`controllers/memoController.js`·`middleware/memoKeyAuth.js`, 자료는 관리용 DB). 설정(키·계정)이 없으면 길 전체가 503 `not_configured`로 닫힌다. **2026-11-25 밤 API 배포 123(설정만)으로 열림** — 키 없는 요청 401. `/api/admin` 키 사슬과는 따로다.
 - 배포 워크플로: 배포 명령의 응답을 기록에 찍지 않는다(상태 한 단어만).
+- **메모 우선순위 5단계(2026-11-30, API 배포 126)**: `models/Memo.js` `PRIORITIES` = `hotfix`·`icebox`·`backlog`·`ready`·`todo`(노션 보드 순서). 칸 더하기라 옛 값은 그대로, 모르는 값은 400. 라벨 사본은 세 곳(`models/Memo.js`·`scripts/lib/memoClient.js`·메모함 앱 `src/lib/labels.ts`) — 바꿀 때 함께 고친다. `scripts/memo-brief.js` 요약 줄도 5단계.
 
 ### 검사 결과 소유 고침 (2026-11-25, API 배포 120)
 - **`submittedBy`**(검사 문서, 응답에 내보내지 않음): 로그인해 낸 계정 또는 열람 키로 가져간 계정의 uid. 주인(User의 `surveyResults` 목록)도 열람 키도 없는 검사는 이 본인일 때만 잇는다 — `ensureSurveyOwnership`(`analysis`·`t1-result`·`recommend-groups`)과 연결 API(`POST /api/user/survey-results`) 모두. 예전에는 조회한 사람에게 붙였다.
