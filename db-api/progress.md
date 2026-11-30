@@ -683,7 +683,7 @@ T23 items에 `value_code`, `value_name` 필드 추가됨:
 | `POST /api/career-plan/uploads/presign` | 인증사진 S3 presigned PUT URL 발급 (body: contentType → uploadUrl/fileUrl/key) |
 
 **스키마**:
-- `user_data.achievement_records` — `(userUid, planId, date, itemType, itemId)` 유니크 + `(userUid, planId, doneAt desc)` 피드 인덱스. 필드: `done`, `itemName`, `itemCategory`, `duration`, `elapsedSec`, `doneAt`, `photoUrl`, `difficulty`(1~5), `note`, `curriculumWeek`
+- `user_data.achievement_records` — `(userUid, planId, date, itemType, itemId)` 유니크 + `(userUid, planId, doneAt desc)` 피드 인덱스. 필드: `done`, `itemName`, `itemCategory`, `duration`, `elapsedSec`, `doneAt`, `photoUrl`, `difficulty`(1~5), `note`, `curriculumWeek`(프로젝트 커리큘럼 주차 — 2026-11-30부터 앱이 채움), `doneItems`, `curriculumItems`(2026-11-30 칸 더하기)
 - `user_data.curriculum_completions` — `(userUid, planId, projectId, week, idx)` 유니크, `done`
 
 **S3**: `config/s3.js` (region `ap-northeast-2`, env 또는 ~/.aws 자격증명), key `uploads/achievements/{uid}/{uuid}.jpg`, presign 만료 5분. 의존성 `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`.
@@ -926,3 +926,8 @@ app.options('*', cors());  // OPTIONS preflight 처리
 - 109 (`ec132a7`): '되는 길' 직접 쓴 글 45개(`jobWayOverrides`) — 진로상담 검토 반영 · 해요체 · 직업별 `reviewed`·`reviewedAt`(모두 꺼 둠) · 출처 시행일. 읽기는 `services/jobWay.js`, 검사 `scripts/job-way-check.js --offline`
 - 110 (`7112b9a`): 진로계획 자료 원문 확인·진로상담 검토 반영(헬리콥터·자전거·해상 관제 갈래, 집배원 공무직 전형 등). 9급 합본을 보편 걸음 `cp.civil9-admin-exam`으로. 일자리 전망 `outlook.official.subjectName`
 - 111 (`d119fc9`, 2026-11-20): 분류로 찾기 다듬기 3차 — 업무 환경에 '근무 장소' 칸(실외 근무가 많은 직업 / 적은 직업, 하나만). 판정 기준 그대로. 옛 주소에 실외·재택이 함께 있으면 '그리고'로 읽음
+
+### 진로달성 기록 '오늘 한 일' 칸 · 진로계획 자료 2차 (2026-11-30, API 배포 127)
+- **`achievement_records` 칸 더하기:** `doneItems`(직접 적은 한 일 줄 — 문자열만, 공백 한 칸·빈 줄 버림, 20줄·줄당 200자·합계 2000자로 **자름**) · `curriculumItems`(그 기록이 체크한 할 일 칸 번호 0~99, 겹침 하나로·오름차순·50개, 프로젝트만). `curriculumWeek`는 1~1000 정수나 null만, 루틴은 할 일 칸·주차를 버림. 빈 배열 = 비움, 안 보내면 그대로. 객체 값은 `$set`에 넣지 않음. 옛 기록은 두 칸이 없다(`default: undefined`). 글은 기록·오류 문구에 남기지 않는다.
+- 정본·사본: 한 일 자르기 규칙의 정본은 서버 `cleanDoneItems`, 앱 `recordLog.cleanDoneLines`가 사본.
+- **진로계획 라이브러리 2차 1묶음:** 기술·기능 14계획 25갈래에 직업 고유 걸음(바꾸기 7·더하기 7) · 건설업 기초안전보건교육(도배·타일·목수·건물 배관·중장비 필수, 플랜트 배관 선택) · 기사·기능사 응시료 164종목(큐넷 수수료 표 2026-11-30 기준, 종목 3개 이상이면 '종목마다 따로 내요') · 실기 걸음 메모 14곳 정리. 진로상담 검토 반영.
