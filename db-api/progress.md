@@ -944,4 +944,5 @@ app.options('*', cors());  // OPTIONS preflight 처리
 - `weekly_reviews.stats`에 쉬어 간 할 일 칸 3개(restItems·restItemsSkipped·restItemsMovedDone)와 계산 판 `calc`(정수, 없으면 1)를 더했다.
 - 집계 스크립트의 '옮긴 칸 마침'은 **최종 옮겨 간 날에 그 칸을 끝냈는가**로 바뀌었다(미리 하기로 당겨 끝낸 것 포함). 11-30 하루 쉬기 배포 뒤 저장된 `restMovedDone`은 옛 정의다.
 - 옛 앱 + 새 서버 안전(시험·브라우저). 시험 240.
+- 앱 짝: 스테이징 `c4486ae`(2026-12-05)부터 실제로 쓴다(운영 앱은 v0.1.60 — 아직 쓰지 않음). 옛 앱의 items만 저장은 restItems를 지킨다(배열로 보낼 때만 바꿈 — 시험 3).
 
