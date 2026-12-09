@@ -218,7 +218,7 @@ localhost:5173 에서 시작
 | `DELETE /api/user/devices/:deviceId` | FCM 기기 토큰 제거 |
 | `GET /api/user/target-career` | 목표 진로 조회 (2026-05-21) |
 | `PUT /api/user/target-career` | 목표 진로 설정/변경/삭제 (2026-05-21) |
-| `GET/PUT/DELETE /api/user/career-profile` | **내 진로상황**(2026-11-16, 운영) — `User.careerProfile{school, year(1~4, 4=4학년 이상), major, relatedJobs[{jobCode,name}], has[{ref,name}], records[{id,kind,title,start,end,detail}], updatedAt}`. PUT 은 통째로 바꿈(정리 규칙 `services/careerProfile.js`, 학교·학년 틀리면 400, 목록의 잘못된 줄은 버림). GET 은 가입 때 답 `onboardingStatus` 도 준다. has 열쇠는 보편 `cp.번호`·전용 `계획코드:p.번호`, 겹침은 번호+이름. ⚠️ 처리방침에 적힌 항목(2026-11-23 시행) — 칸을 늘리면 처리방침도 |
+| `GET/PUT/DELETE /api/user/career-profile` | **내 진로상황**(2026-11-16, 운영) — `User.careerProfile{school, year(대학생 1~6 · 고등학생 1~3 — 2026-12-09 API 134부터. 지금 학년 숫자이고 마지막 칩은 그 과정의 마지막 학년. 그 전에는 대학생 1~4, 4=4학년 이상), major, relatedJobs[{jobCode,name}], has[{ref,name}], records[{id,kind,title,start,end,detail}], updatedAt}`. PUT 은 통째로 바꿈(정리 규칙 `services/careerProfile.js`, 학교·학년 틀리면 400, 목록의 잘못된 줄은 버림). GET 은 가입 때 답 `onboardingStatus` 도 준다. has 열쇠는 보편 `cp.번호`·전용 `계획코드:p.번호`, 겹침은 번호+이름. ⚠️ 처리방침에 적힌 항목(2026-11-23 시행) — 칸을 늘리면 처리방침도 |
 
 **구현 파일**: `controllers/userController.js`, `routes/user.js`
 
