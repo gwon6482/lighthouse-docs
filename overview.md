@@ -60,12 +60,12 @@
 | **Admin** | `main` push → **Vercel** Git 연동 자동 빌드/배포 |
 | **FE test** | `main` push → S3 `lighthouse-career-fe` → CF `EYU43VZ4GPE7Q` |
 | **FE app** | `v*` 태그 → S3 `lighthouse-career-app` → CF `E3LGZIV007TKVC` |
-| **랜딩** | `main` push → generate → S3 `lighthouse-www-landing` → CF 무효화 |
+| **랜딩** | `main` push → generate → S3 `lighthouse-www-landing` → CF 무효화 · `dev` push → 비공개 미리보기 S3 `lighthouse-landing-preview` → CF(2026-12-14~) |
 | **고정 출구 IP** | Lightsail 인스턴스 `lighthouse-egress` + 고정 IP **54.117.34.116** — 외부 기관(잡코리아 등)에 등록할 서버 IP. API 컨테이너는 고정 IP 불가(2026-10-16) |
 
 > ⚠️ **브랜치 관례가 레포마다 다르다.** `dev`는 `lighthouse-test`(FE 모노레포)와
 > `lighthouse-landing`(2026-09-04 신설)에만 있다. API·Admin은 `main` 하나뿐.
-> 랜딩은 **스테이징이 없어서 `main` push가 곧 프로덕션 배포**다 — `dev`에 먼저 쌓고 옮길 것.
+> 랜딩은 **`main` push가 곧 프로덕션 배포**다. `dev` push는 비공개 미리보기 `preview.lighthouse.career`(열쇠 링크로만 열림, 2026-12-14~)로 나가니 `dev`에 먼저 쌓고 확인한 뒤 옮길 것.
 >
 > `LighthouseProject/`는 **모노레포가 아니다**. git 레포도 아닌 그냥 폴더이고 안에 독립 레포 4개가
 > 나란히 있을 뿐이다. "FE 모노레포"는 `lighthouse-test` **한 레포 안**의 pnpm workspaces를 말한다.
@@ -83,6 +83,7 @@
 | `api.lighthouse.career` | API | ✅ 운영 중 |
 | `admin.lighthouse.career` | Admin 패널 | ✅ 운영 중 |
 | `lighthouse.career` (루트) | → www 301 리다이렉트 | ✅ |
+| `preview.lighthouse.career` | 랜딩 비공개 미리보기(`dev`, 열쇠 링크·noindex) | ✅ 2026-12-14~ |
 
 > 랜딩에 **`/privacy`(개인정보처리방침)·`/terms`(이용약관)** 이 있다(2026-09-23~25 신설).
 > 구글 OAuth 동의화면 게시의 **필수 조건**이었다. 푸터·`sitemap.xml` 에 연결돼 있다.
