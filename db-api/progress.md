@@ -948,6 +948,13 @@ app.options('*', cors());  // OPTIONS preflight 처리
 - 앱 짝: `c4486ae`(2026-12-05 스테이징)부터 쓰고, 운영 앱은 `v0.1.61`(2026-12-28)부터 쓴다. 옛 앱의 items만 저장은 restItems를 지킨다(배열로 보낼 때만 바꿈 — 시험 3).
 - `scripts/check-method-sync.js`가 쉬기 계산 두 벌(앱 `lib/restDay.ts` 등 정본 ↔ `scripts/rest-day-stats.js` 사본)도 대조한다(API 130, 2026-12-05). 앱 폴더에 node_modules가 있어야 동작까지 돌린다.
 
+### 시작 단계 측정 칸 · 어드민 목표 노출 좁히기 (2026-12-28, API 배포 136, main `e1d8f12`)
+- `User.targetCareer.setAt`(처음 목표를 정한 때 — 목표를 바꿔도 덮어쓰지 않음, 칸이 생기기 전에 정한 목표엔 찍지 않음)·`setFrom`(`journey`·`browse`·`design`·`return`만). 목표 규칙은 `services/targetCareer.js` `nextTargetCareer`.
+- `CareerPlan.origin`(`quick`·`edit`·`manual`) — 만들 때(POST)만 받고 고치기(PUT)는 받지 않는다. 목록 밖 값은 400 대신 버린다(측정 칸 때문에 목표 설정·계획 만들기가 실패하지 않게). 값 목록 `config/startMeasure.js`.
+- 어드민 회원 상세는 목표를 `{refType, ref}`만, 목록은 `targetCareer.ref`만 돌려준다(새 칸이 어드민에 드러나지 않게). 목표 지우기·단계별 리셋·탈퇴 때 함께 지워진다(시험으로 고정).
+- 처리방침 개정 없음(이미 적힌 '목표 진로'·'진로계획' 항목의 속성, 분석은 수·비율로만). 앱 짝은 스테이징(main `5edb9c5`) — 옛 앱·옛 서버 어느 쪽과 섞여도 칸이 비는 것뿐이다. `quick`·`return`은 걸음 ①-다 화면에서 보낸다.
+- 확인: 시험 269(새 8 — 임시 mongod) · 코드 리뷰 0건 · Lightsail 136 ACTIVE(`:lighthouse-api.app.44`) · 운영 swagger에 새 칸.
+
 ### 예시 계획 첫 4주 · 기다림 과정 `waitGate` (2026-12-28, API 배포 135, main `1f1deb2`)
 - 진로계획 라이브러리: 첫 4주의 오늘 할 일이 그 직업과 이어지게 고쳤다(관리자 6계획 첫 걸음 · 예술·방송·관광 · 서비스·운수·군 · 140101 포트폴리오 순서 · 배우·모델·변호사). 진로상담 평가 반영.
 - 프로젝트 칸 `waitGate`(기다림 과정 — 운전 경력 1년·2년 등): 준비과정 응답·계획 저장·검사 스크립트가 함께 다룬다. 운전 기다림 걸음을 단계로 나누고 화물 대형 면허 위치를 고쳤다.
