@@ -528,10 +528,12 @@ T23 items에 `value_code`, `value_name` 필드 추가됨:
 > 프로젝트 과정 표시(2026-11-16~): `course`·`during`(Boolean, 있을 때만) — 진로계획 라이브러리 템플릿에서 온 프로젝트. 앱 자동 배치가 과정 중 프로젝트를 과정 끝에 맞춰 겹쳐 놓고, 주간결산 재배치 때도 과정을 따라 옮긴다. 추가·일괄·수정 모두 `projectSettings` 가 true 만 받는다(수정은 false 로 끌 수 있다)
 > 프로젝트 진행 방식(2026-10-27~): `method`(config/projectMethods.js 17종, 없으면 null = 방식 미정) + `methodDetail`(title·link·org·target·deadline·resultUrl·note, 300자). 추가·일괄·수정 모두 `CareerPlan.cleanMethod` — 수정($set)은 스키마 검증을 안 거치므로 컨트롤러가 정리. 방식 없이 수정하면 기존 값 유지
 | `POST /api/career-plan` | 계획 생성 (STEP1 — name/targetJob/startDate/endDate) |
-| `GET /api/career-plan` | 내 계획 목록 |
+| `GET /api/career-plan` | 내 계획 목록 — 휴지통·끝난 계획(`completed`)은 빠진다(2026-12-28 API 137~) |
+| `GET /api/career-plan/deleted` | 휴지통 계획 목록(삭제 뒤 30일 보관, `services/planTrash`) |
+| `POST /api/career-plan/:planId/restore` | 휴지통에서 되돌리기 — 원래 진행 중이던 계획이고 지금 다른 진행 중 계획이 있으면 409로 묻는다(`makeActive`). 밀려난 계획은 끝난 계획(`completed`+`switched`) |
 | `GET /api/career-plan/:planId` | 계획 상세 조회 |
-| `PUT /api/career-plan/:planId` | 계획 기본 정보 수정 |
-| `DELETE /api/career-plan/:planId` | 계획 삭제 — 딸린 주간일정·실행기록·커리큘럼완료·인증사진(S3, 본인 접두사만)까지 함께(`services/userPurge.purgePlan`, 2026-10-24~). 응답에 `deleted` 카운트 |
+| `PUT /api/career-plan/:planId` | 계획 기본 정보 수정 — `status`는 `draft`·`active`만(그 밖 400), 끝난 계획의 상태 바꾸기 409, 휴지통 계획 404. `active`로 바꾸면 같은 사용자의 다른 진행 중 계획이 끝난 계획이 된다 |
+| `DELETE /api/career-plan/:planId` | 계획 삭제 = **휴지통으로**(2026-11-04~, `deletedAt`·`statusBeforeDelete`, 30일 뒤 딸린 주간일정·실행기록·커리큘럼완료·인증사진까지 지움 — `services/planTrash`·`userPurge.purgePlan`) |
 | `POST /api/career-plan/:planId/projects` | 프로젝트 추가 (STEP2) |
 | `PUT /api/career-plan/:planId/projects/:projId` | 프로젝트 수정 |
 | `DELETE /api/career-plan/:planId/projects/:projId` | 프로젝트 삭제 |
@@ -947,6 +949,15 @@ app.options('*', cors());  // OPTIONS preflight 처리
 - 옛 앱 + 새 서버 안전(시험·브라우저). 시험 240.
 - 앱 짝: `c4486ae`(2026-12-05 스테이징)부터 쓰고, 운영 앱은 `v0.1.61`(2026-12-28)부터 쓴다. 옛 앱의 items만 저장은 restItems를 지킨다(배열로 보낼 때만 바꿈 — 시험 3).
 - `scripts/check-method-sync.js`가 쉬기 계산 두 벌(앱 `lib/restDay.ts` 등 정본 ↔ `scripts/rest-day-stats.js` 사본)도 대조한다(API 130, 2026-12-05). 앱 폴더에 node_modules가 있어야 동작까지 돌린다.
+
+### 진행 중 계획은 하나 (2026-12-28, API 배포 137, main `77bf766` — LHT-084 묶음 A)
+- 규칙 정본 `services/planActive.js`: 한 사용자에게 진행 중(`active`) 계획은 하나. 시작하기(PUT `status:'active'`)를 하면 다른 진행 중 계획이 **끝난 계획** `completed` + `endedAt` + `endReason:'switched'` + `replacedBy`(새 계획 번호)가 된다. 남는 쪽은 `activatedAt`(새 칸)이 가장 늦은 것.
+- 타임라인 저장은 초안이고 다른 진행 중 계획이 없을 때만 진행 중으로 바꾼다 — 첫 계획은 지금처럼 쓰기 단계 끝에 진행 중, 둘째 계획은 '시작하기'를 눌러야 진행 중. 휴지통 계획은 404.
+- 동시에 두 요청이 와도 '시작 → 정리'로 하나로 모인다(동시 100번 시험에서 둘 남음·0개 남음 0). 트랜잭션은 쓰지 않아 몇 ms 사이 둘일 수 있다.
+- 끝난 계획은 기본 목록에서 빠지고(옛 앱이 빈 순간 목록 첫 계획을 달성 화면에 싣지 않게), 상세·기록 API는 그대로 열린다. 기록은 옮기지 않고 그 계획에 남는다. 탈퇴·리셋 때 함께 지워진다. 지난 계획 목록(`/past`)·한 번에 갈아타기(`/start`)·옛 계획의 앞으로의 주간 일정 정리는 갈아타기 묶음 B.
+- 어드민 회원 상세 계획 요약에 `deletedAt`·`endedAt`·`endReason`(화면 표시는 어드민 후속).
+- 처리방침 개정 없음(지난 계획 = 진로계획·이용 기록, 탈퇴 시까지). 앱 태그 필요 없음(옛 앱이 보내는 status는 `active`뿐). 운영 수(12-28): 진행 중 둘인 계정 1(시험용, 기록 0 — 다음 시작 때 하나로).
+- 확인: 시험 277(새 8, 임시 mongod) · 코드 리뷰 0건 · Lightsail 137 ACTIVE(`:lighthouse-api.app.45`) · 운영 swagger `endReason` · 시험 계정 목록 200.
 
 ### 시작 단계 측정 칸 · 어드민 목표 노출 좁히기 (2026-12-28, API 배포 136, main `e1d8f12`)
 - `User.targetCareer.setAt`(처음 목표를 정한 때 — 목표를 바꿔도 덮어쓰지 않음, 칸이 생기기 전에 정한 목표엔 찍지 않음)·`setFrom`(`journey`·`browse`·`design`·`return`만). 목표 규칙은 `services/targetCareer.js` `nextTargetCareer`.
