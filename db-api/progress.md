@@ -10,6 +10,9 @@
 
 ## 완성된 기능 ✅
 
+### test. 전용 QA 막대 서버 (2026-12-30, API 138 `a9b5a16`, LHT-093)
+- `GET /api/qa/me`·`POST /api/qa/state` — 서버 env `QA_ACCOUNTS`(정확한 주소 목록, 비면 모두 403)와 메일 확인 계정만. 자기 계정만 signup·survey·target·design 단계로 되돌린다(QA 리셋은 내 진로상황·하루 시작 설정도 지움). 시험 계정은 `x-qa-today`로 테스트 날짜를 쓰고(`scheduleReset.userTodayKey`), 탈퇴는 막히고, 메일은 보내지 않으며, 가입 설문 통계에서 빠진다(`notQaFilter`). 리셋 단계에 `target` 추가. 감사 기록 `via:'qa'`.
+
 ### 데이터가 생기고 지워지는 자리 (2026-11-27, API 125 `f789220`)
 - **검사지 발급 기록 저장 중단**: 검사지를 열 때 접속 IP·브라우저 정보를 DB(`survey_data.survey_questionnaire`)에 남기던 것을 없앴다(읽는 곳이 없었음). 쌓인 935건은 백업(번호·시각만) 뒤 지우고 컬렉션을 없앴다.
 - **검사 통계 한 장**: 제출 때마다 새 문서를 만들던 것을 최신 1건 덮어쓰기로(`rev` 판 번호로 동시 제출을 가림). 마지막 검사 번호는 남기지 않는다. `POST /api/survey/statistics/update`(부르는 곳 없던 예시)는 없앴다. 옛 문서 95건은 지웠다.
